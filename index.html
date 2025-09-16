@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Account</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f8f8f8; }
+    .container {
+      max-width: 400px;
+      margin: 50px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .container h2 { text-align: center; margin-bottom: 20px; }
+    .input-group { margin-bottom: 15px; }
+    .input-group label { display: block; margin-bottom: 5px; }
+    .input-group input {
+      width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;
+    }
+    .btn {
+      width: 100%; background: #fbc02d; color: #000;
+      padding: 12px; border: none; border-radius: 5px; font-size: 16px;
+      cursor: pointer;
+    }
+    .btn:hover { background: #f9a825; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Verify your Account</h2>
+    <form id="verifyForm">
+      <div class="input-group">
+        <label>Phone Number</label>
+        <input type="text" id="phone" placeholder="Enter registered phone number" required>
+      </div>
+      <div class="input-group">
+        <label>Your Name</label>
+        <input type="text" id="name" placeholder="Enter your name" required>
+      </div>
+      <div class="input-group">
+        <label>Your Age</label>
+        <input type="number" id="age" placeholder="Enter your age e.g. 25" required>
+      </div>
+      <div class="input-group">
+        <label>Verification Code</label>
+        <input type="text" id="otp" placeholder="Enter verification code">
+      </div>
+      <button type="button" class="btn" onclick="sendOtp()">Send OTP</button>
+      <button type="button" class="btn" onclick="verifyOtp()">Verify Account</button>
+    </form>
+  </div>
+
+  <script>
+    const API_BASE = "https://arbpay-backend.onrender.com/api";
+
+    async function sendOtp() {
+      const phone = document.getElementById('phone').value;
+      if (!phone) return alert("Please enter phone number");
+
+      const res = await fetch(API_BASE + "/send-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone })
+      });
+
+      const data = await res.json();
+      alert(data.message || "OTP sent");
+    }
+
+    async function verifyOtp() {
+      const phone = document.getElementById('phone').value;
+      const name = document.getElementById('name').value;
+      const age = document.getElementById('age').value;
+      const otp = document.getElementById('otp').value;
+
+      if (!phone || !name || !age || !otp) return alert("Fill all fields");
+
+      const res = await fetch(API_BASE + "/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone, name, age, otp })
+      });
+
+      const data = await res.json();
+      alert(data.message || "Verification complete");
+    }
+  </script>
+</body>
+</html>
